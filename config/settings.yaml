@@ -1,0 +1,28 @@
+# ETL Pipeline Configuration
+# Override values via environment variables prefixed with ETL_
+
+kafka:
+  bootstrap_servers: "localhost:9092"
+  topic: "etl-ingest-events"
+  group_id: "flink-etl-consumer-group"
+  auto_offset_reset: "earliest"
+
+flink:
+  parallelism: 1
+  checkpoint_interval_ms: 60000
+  checkpoint_dir: "file:///tmp/flink-checkpoints"
+  restart_strategy: "fixed-delay"
+  restart_attempts: 3
+  restart_delay_ms: 10000
+
+delta:
+  table_path: "./delta_output/events"
+  partition_columns:
+    - "event_date"
+  write_mode: "append"
+  batch_size: 1000
+  optimize_interval_seconds: 3600
+
+logging:
+  level: "INFO"
+  format: "json"
