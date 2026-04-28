@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flink-kafka-delta-etl"
+version = "1.0.0"
+description = "ETL ingestion pipeline: Kafka → Apache Flink → Delta Lake"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9,<3.12"
+authors = [
+    {name = "Somashekar Muniswamy", email = "somashekar.muniswamy@gmail.com"},
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+    "apache-flink>=1.18.0,<2.0.0",
+    "apache-flink-libraries>=1.18.0,<2.0.0",
+    "deltalake>=0.14.0,<1.0.0",
+    "pyarrow>=5.0.0",
+    "pydantic>=2.0.0,<3.0.0",
+    "pydantic-settings>=2.0.0,<3.0.0",
+    "confluent-kafka>=2.3.0,<3.0.0",
+    "structlog>=23.0.0,<25.0.0",
+    "pyyaml>=6.0.0,<7.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0,<9.0.0",
+    "pytest-cov>=4.1.0,<6.0.0",
+    "pytest-mock>=3.12.0,<4.0.0",
+    "ruff>=0.3.0,<1.0.0",
+    "mypy>=1.8.0,<2.0.0",
+]
+
+[project.scripts]
+etl-ingest = "etl.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.9"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = [
+    "pyflink.*",
+    "confluent_kafka.*",
+    "deltalake.*",
+    "yaml.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short --cov=etl --cov-report=term-missing --cov-report=html"
